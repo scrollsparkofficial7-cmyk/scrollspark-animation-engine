@@ -126,22 +126,23 @@
       character.position.y=.22+bounce;
       character.rotation.y=Math.sin(t*.7)*.18;
       // Subtle torso counter-lean and head stabilization give the run more weight.
-      torso.rotation.x = -.07 + Math.sin(run)*.055;
-      torso.rotation.z = Math.sin(run*2)*.025;
-      head.rotation.z = Math.sin(t*2.1)*.045;
-      head.rotation.x = -.035 + Math.sin(run)*.025;
+      torso.rotation.x = -.09 + Math.sin(run)*.11;
+      torso.rotation.z = Math.sin(run*2)*.055;
+      head.rotation.z = Math.sin(t*2.1)*.065;
+      head.rotation.x = -.045 + Math.sin(run)*.045;
       head.rotation.y = Math.sin(t*1.15)*.045;
 
       // Natural periodic blink with a short closed-eye interval.
       const blinkCycle = t % 3.7;
       const blink = Math.max(0, 1 - Math.abs(blinkCycle - 3.48)/.13);
-      const eyeOpen = Math.max(.12, 1 - blink*.92);
+      const eyeOpen = 1 - blink*.985;
       eyes.forEach(({eyeWhite,pupil})=>{
-        eyeWhite.scale.y = .075*eyeOpen;
-        pupil.scale.y = .04*eyeOpen;
+        eyeWhite.scale.y = .075*Math.max(.015,eyeOpen);
+        pupil.scale.y = .04*Math.max(.015,eyeOpen);
       });
       brows.forEach((brow,i)=>{
-        brow.rotation.z = (i===0 ? -.10 : .10) + Math.sin(t*1.4)*.025;
+        brow.rotation.z = (i===0 ? -.10 : .10) + blink*.18 + Math.sin(t*1.4)*.035;
+        brow.position.y = 2.205 + Math.sin(t*1.4+i*.4)*.012;
       });
       arms.forEach(({pivot,side})=>{const phase = side < 0 ? 0 : Math.PI; pivot.rotation.x=Math.sin(t*3.2+phase)*.95;pivot.rotation.z=side*(.12+Math.sin(t*2.4+phase)*.12)});
       // True alternating stride: opposite hip phases, with a delayed knee tuck.
