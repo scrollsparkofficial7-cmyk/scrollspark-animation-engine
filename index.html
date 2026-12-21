@@ -56,13 +56,13 @@
     torso.position.y=1.35; torso.castShadow=true; character.add(torso);
     // A clearly readable open adventure jacket over the bright hoodie.
     const jacketBody = new THREE.Mesh(new THREE.BoxGeometry(.57,.68,.12),jacket);
-    jacketBody.position.set(0,1.38,.345); jacketBody.castShadow=true; character.add(jacketBody);
+    jacketBody.position.set(0,1.38,.43); jacketBody.castShadow=true; character.add(jacketBody);
     const lapelL = new THREE.Mesh(new THREE.BoxGeometry(.16,.34,.055),trim);
-    lapelL.position.set(-.13,1.57,.42); lapelL.rotation.z=-.28; character.add(lapelL);
+    lapelL.position.set(-.13,1.57,.49); lapelL.rotation.z=-.28; character.add(lapelL);
     const lapelR = lapelL.clone(); lapelR.position.x=.13; lapelR.rotation.z=.28; character.add(lapelR);
     for(let i=0;i<3;i++){
       const button=new THREE.Mesh(new THREE.SphereGeometry(.025,12,10),trim);
-      button.position.set(0,1.48-i*.14,.425); character.add(button);
+      button.position.set(0,1.48-i*.14,.50); character.add(button);
     }
     const head = new THREE.Mesh(sphere,skin);
     head.scale.set(.39,.43,.35); head.position.set(0,2.08,0); head.castShadow=true; character.add(head);
@@ -70,7 +70,7 @@
     hair.scale.set(.40,.23,.36); hair.position.set(0,2.35,-.015); character.add(hair);
     // Large swept fringe on the forehead, visible from the camera.
     const fringe = new THREE.Mesh(new THREE.SphereGeometry(1,20,14),dark);
-    fringe.scale.set(.29,.13,.12); fringe.position.set(-.10,2.25,.285); fringe.rotation.z=-.22; character.add(fringe);
+    fringe.scale.set(.29,.13,.12); fringe.position.set(-.10,2.25,.35); fringe.rotation.z=-.22; character.add(fringe);
     // Character polish: ears, nose, layered hair tufts and a shirt emblem.
     for (const [x,z,rot] of [[-.20,.02,-.45],[0,.02,0],[.20,.02,.45]]) {
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(.105,.22,8),dark);
@@ -81,34 +81,34 @@
       ear.scale.set(.11,.15,.10); ear.position.set(x,2.07,0); character.add(ear);
     }
     const nose = new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),skin);
-    nose.scale.set(.8,.9,.8); nose.position.set(0,2.055,.315); character.add(nose);
+    nose.scale.set(.8,.9,.8); nose.position.set(0,2.055,.415); character.add(nose);
     const collar = new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),mat(0xe9f4f2));
     collar.position.set(0,1.72,.015); collar.rotation.x=Math.PI/2; character.add(collar);
     const emblem = new THREE.Mesh(new THREE.CircleGeometry(.075,24),mat(0xf4c95d));
-    emblem.position.set(.20,1.43,.365); character.add(emblem);
+    emblem.position.set(.20,1.43,.49); character.add(emblem);
 
     const eyes=[];
     const brows=[];
     for (const x of [-.13,.13]) {
       const eyeWhite = new THREE.Mesh(sphere,white);
       eyeWhite.scale.set(.078,.088,.04);
-      eyeWhite.position.set(x,2.1,.285);
+      eyeWhite.position.set(x,2.1,.385);
       character.add(eyeWhite);
 
       const pupil = new THREE.Mesh(sphere,eye);
       pupil.scale.set(.034,.046,.022);
-      pupil.position.set(x,2.095,.316);
+      pupil.position.set(x,2.095,.425);
       character.add(pupil);
 
       const brow = new THREE.Mesh(new THREE.BoxGeometry(.105,.022,.025),dark);
-      brow.position.set(x,2.225,.32);
+      brow.position.set(x,2.225,.385);
       brow.rotation.z = x < 0 ? -.10 : .10;
       character.add(brow);
       eyes.push({eyeWhite,pupil});
       brows.push(brow);
     }
     const smile = new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,20,Math.PI),dark);
-    smile.position.set(0,1.94,.337); smile.rotation.z=Math.PI; character.add(smile);
+    smile.position.set(0,1.94,.39); smile.rotation.z=Math.PI; character.add(smile);
 
     const arms=[];
     for (const side of [-1,1]) {
