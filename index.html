@@ -30,7 +30,10 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.22;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.15;
 scene.add(new THREE.HemisphereLight(0xdceaff,0x30364a,2.1));
@@ -43,14 +46,16 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.25,.012,8,96),new THREE.Mesh
 ring.rotation.x=Math.PI/2;ring.position.y=-.018;scene.add(ring);
 
 const M=(c,r=.65,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
-const skin=M(0xc9855f,.72),skinLight=M(0xe0a078,.7),hair=M(0x202333,.48),hairHi=M(0x34394c,.5);
+const P=(c,r=.5,coat=.18)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:coat,clearcoatRoughness:.32});
+const skin=P(0xc9855f,.48,.24),skinLight=P(0xe0a078,.42,.2),hair=P(0x202333,.34,.3),hairHi=P(0x34394c,.38,.22);
 const teal=M(0x147d83,.48),tealDark=M(0x10545f,.55),gold=M(0xf1bd62,.42,.25);
 const shirt=M(0xe8e5d9,.8),pants=M(0x29364d,.78),pantsHi=M(0x3b4a63,.7);
 const boot=M(0x292b36,.7),sole=M(0xd9c9a8,.8),white=M(0xf6f0df,.45),iris=M(0x5c3929,.35),black=M(0x171923,.45);
 const sphere=new THREE.SphereGeometry(1,32,24);
 function mesh(g,m,parent,pos,scale,rot){const o=new THREE.Mesh(g,m);if(pos)o.position.set(...pos);if(scale)o.scale.set(...scale);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function ball(parent,m,pos,scale,rot){return mesh(sphere,m,parent,pos,scale,rot)}
-function capsule(parent,m,r,len,pos,rot){return mesh(new THREE.CapsuleGeometry(r,len,6,16),m,parent,pos,[1,1,1],rot)}
+function capsule(parent,m,r,len,pos,rot){return mesh(new THREE.CapsuleGeometry(r,len,8,20),m,parent,pos,[1,1,1],rot)}
+function tube(parent,points,r,material){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));return mesh(new THREE.TubeGeometry(curve,24,r,8,false),material,parent)}
 const root=new THREE.Group();scene.add(root);
 
 // Boots and legs: tapered trouser legs, articulated knees, ankle cuffs and layered sneakers.
@@ -72,7 +77,11 @@ for(const s of [-1,1]){
 // Torso silhouette: shirt, tailored teal jacket, hem, collar, pockets and seam accents.
 const torso=new THREE.Group();torso.position.y=1.68;root.add(torso);
 capsule(torso,shirt,.32,.58,[0,0,0]);
-const coat=mesh(new THREE.CapsuleGeometry(.39,.62,8,24),teal,torso,[0,.015,.015],[1,1,1]);
+const coat=mesh(new THREE.CapsuleGeometry(.39,.62,10,28),P(0x147d83,.42,.22),torso,[0,.015,.015],[1,1,1]);
+for(const s of [-1,1]){
+ tube(torso,[[s*.30,.24,.18],[s*.34,.08,.25],[s*.31,-.10,.28],[s*.27,-.30,.22]],.009,tealDark);
+ tube(torso,[[s*.16,-.40,.27],[s*.19,-.32,.31],[s*.22,-.25,.30]],.008,gold);
+}
 mesh(new THREE.BoxGeometry(.62,.12,.39),tealDark,torso,[0,-.39,0]);
 mesh(new THREE.BoxGeometry(.11,.66,.035),tealDark,torso,[0,.015,.335]);
 mesh(new THREE.BoxGeometry(.025,.58,.018),gold,torso,[0,.015,.36]);
@@ -95,7 +104,8 @@ for(const s of [-1,1]){
 // Neck and head group.
 const neck=capsule(root,skin,.115,.19,[0,2.12,0]);
 const headRig=new THREE.Group();headRig.position.set(0,2.55,0);root.add(headRig);
-ball(headRig,skin,[0,0,0],[.355,.435,.315]);
+ball(headRig,skin,[0,0,0],[.37,.445,.325]);
+ball(headRig,skinLight,[0,-.255,.12],[.19,.105,.19]);
 for(const s of [-1,1]){
  ball(headRig,skinLight,[s*.355,-.045,-.005],[.09,.135,.075]);
  ball(headRig,skin,[s*.365,-.045,.02],[.045,.075,.025]);
@@ -109,6 +119,10 @@ for(const s of [-1,1]){
 }
 ball(headRig,hairHi,[-.09,.34,.22],[.27,.12,.15],[0,0,-.18]);
 ball(headRig,hair,[.12,.31,.22],[.22,.11,.14],[0,0,.18]);
+for(let i=0;i<7;i++){
+ const x=-.23+i*.075;
+ tube(headRig,[[x,.36,.305],[x+.035,.405,.315],[x+.09,.39,.30],[x+.14,.32,.275]],.012,i%2?hairHi:hair);
+}
 
 // Expressive face: eye sockets, irises, highlights, brows, nose, mouth and cheeks.
 const eyes=[];
@@ -119,12 +133,19 @@ for(const s of [-1,1]){
  ball(headRig,black,[s*.135,.018,.36],[.022,.032,.012]);
  ball(headRig,white,[s*.12,.045,.371],[.014,.016,.008]);
  const brow=mesh(new THREE.CapsuleGeometry(.018,.095,4,8),hair,headRig,[s*.14,.145,.315],[1,1,1],[0,0,s*-.12]);
- eyes.push({s,brow});
+ const lid=mesh(new THREE.TorusGeometry(.079,.012,8,24,Math.PI),skinLight,headRig,[s*.135,.018,.337],[1,1,1],[0,0,Math.PI]);
+ball(headRig,white,[s*.105,.052,.372],[.014,.014,.008]);
+eyes.push({s,brow,lid});
  ball(headRig,M(0xb96d5e,.9),[s*.22,-.12,.26],[.075,.035,.018]);
 }
-ball(headRig,skinLight,[0,-.045,.342],[.055,.07,.055]);
-const mouth=mesh(new THREE.CapsuleGeometry(.018,.07,4,8),M(0x713d3c),headRig,[0,-.19,.295],[1,.55,1],[0,0,Math.PI/2]);
-mesh(new THREE.BoxGeometry(.075,.012,.012),white,headRig,[0,-.176,.316]);
+mesh(new THREE.CapsuleGeometry(.027,.095,6,12),skinLight,headRig,[0,-.015,.335],[1,1,1],[.18,0,0]);
+ball(headRig,skinLight,[0,-.075,.382],[.052,.043,.045]);
+ball(headRig,skin,[-.038,-.083,.36],[.025,.018,.025]);
+ball(headRig,skin,[.038,-.083,.36],[.025,.018,.025]);
+const mouth=mesh(new THREE.TorusGeometry(.055,.009,8,24,Math.PI),M(0x713d3c),headRig,[0,-.19,.306],[1,.62,1],[0,0,Math.PI]);
+mesh(new THREE.BoxGeometry(.064,.014,.012),white,headRig,[0,-.174,.317]);
+ball(headRig,skinLight,[0,-.225,.30],[.043,.012,.012]);
+mesh(new THREE.BoxGeometry(.012,.035,.009),skin,headRig,[0,-.125,.318]);
 
 // Arms are fully rigged to shoulders; sleeves, cuffs, palms and five small fingers move together.
 const arms=[];
@@ -144,9 +165,11 @@ for(const s of [-1,1]){
 
 // Small scarf tag, belt and waist details complete the outfit.
 mesh(new THREE.BoxGeometry(.28,.055,.045),pantsHi,root,[0,1.29,.18]);
+for(const s of [-1,1]) tube(root,[[s*.20,1.17,.10],[s*.22,1.05,.13],[s*.21,.91,.12]],.008,pantsHi);
 mesh(new THREE.BoxGeometry(.09,.07,.025),gold,root,[0,1.29,.215]);
 ball(root,gold,[.29,1.52,.13],[.055,.055,.025]);
 
+mesh(new THREE.CircleGeometry(1.35,64),new THREE.MeshBasicMaterial({color:0x243d58,transparent:true,opacity:.24,side:THREE.DoubleSide}),scene,[0,2.15,-1.15]);
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
