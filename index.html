@@ -58,6 +58,22 @@
     head.scale.set(.34,.39,.32); head.position.set(0,2.08,0); head.castShadow=true; character.add(head);
     const hair = new THREE.Mesh(sphere,dark);
     hair.scale.set(.35,.19,.33); hair.position.set(0,2.34,-.015); character.add(hair);
+    // Character polish: ears, nose, layered hair tufts and a shirt emblem.
+    for (const [x,z,rot] of [[-.20,.02,-.45],[0,.02,0],[.20,.02,.45]]) {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(.105,.22,8),dark);
+      tuft.position.set(x,2.48,z); tuft.rotation.z=rot; character.add(tuft);
+    }
+    for (const x of [-.35,.35]) {
+      const ear = new THREE.Mesh(sphere,skin);
+      ear.scale.set(.10,.14,.09); ear.position.set(x,2.07,0); character.add(ear);
+    }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),skin);
+    nose.scale.set(.8,.9,.8); nose.position.set(0,2.055,.315); character.add(nose);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),mat(0xe9f4f2));
+    collar.position.set(0,1.72,.015); collar.rotation.x=Math.PI/2; character.add(collar);
+    const emblem = new THREE.Mesh(new THREE.CircleGeometry(.075,24),mat(0xf4c95d));
+    emblem.position.set(.20,1.43,.365); character.add(emblem);
+
     const eyes=[];
     const brows=[];
     for (const x of [-.13,.13]) {
