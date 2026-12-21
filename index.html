@@ -58,9 +58,25 @@
     head.scale.set(.34,.39,.32); head.position.set(0,2.08,0); head.castShadow=true; character.add(head);
     const hair = new THREE.Mesh(sphere,dark);
     hair.scale.set(.35,.19,.33); hair.position.set(0,2.34,-.015); character.add(hair);
+    const eyes=[];
+    const brows=[];
     for (const x of [-.13,.13]) {
-      const eyeWhite = new THREE.Mesh(sphere,white); eyeWhite.scale.set(.065,.075,.035); eyeWhite.position.set(x,2.1,.285); character.add(eyeWhite);
-      const pupil = new THREE.Mesh(sphere,eye); pupil.scale.set(.027,.04,.018); pupil.position.set(x,2.095,.316); character.add(pupil);
+      const eyeWhite = new THREE.Mesh(sphere,white);
+      eyeWhite.scale.set(.065,.075,.035);
+      eyeWhite.position.set(x,2.1,.285);
+      character.add(eyeWhite);
+
+      const pupil = new THREE.Mesh(sphere,eye);
+      pupil.scale.set(.027,.04,.018);
+      pupil.position.set(x,2.095,.316);
+      character.add(pupil);
+
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(.105,.022,.025),dark);
+      brow.position.set(x,2.205,.29);
+      brow.rotation.z = x < 0 ? -.10 : .10;
+      character.add(brow);
+      eyes.push({eyeWhite,pupil});
+      brows.push(brow);
     }
     const smile = new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,20,Math.PI),dark);
     smile.position.set(0,1.96,.302); smile.rotation.z=Math.PI; character.add(smile);
@@ -105,9 +121,28 @@
     function animate(){
       requestAnimationFrame(animate);
       const t=clock.getElapsedTime();
-      character.position.y=.22+Math.abs(Math.sin(t*3.2))*.10;
+      const run = t*3.2;
+      const bounce = Math.abs(Math.sin(run))*.10;
+      character.position.y=.22+bounce;
       character.rotation.y=Math.sin(t*.7)*.18;
-      head.rotation.z=Math.sin(t*2.1)*.045;
+      // Subtle torso counter-lean and head stabilization give the run more weight.
+      torso.rotation.x = -.07 + Math.sin(run)*.055;
+      torso.rotation.z = Math.sin(run*2)*.025;
+      head.rotation.z = Math.sin(t*2.1)*.045;
+      head.rotation.x = -.035 + Math.sin(run)*.025;
+      head.rotation.y = Math.sin(t*1.15)*.045;
+
+      // Natural periodic blink with a short closed-eye interval.
+      const blinkCycle = t % 3.7;
+      const blink = Math.max(0, 1 - Math.abs(blinkCycle - 3.48)/.13);
+      const eyeOpen = Math.max(.12, 1 - blink*.92);
+      eyes.forEach(({eyeWhite,pupil})=>{
+        eyeWhite.scale.y = .075*eyeOpen;
+        pupil.scale.y = .04*eyeOpen;
+      });
+      brows.forEach((brow,i)=>{
+        brow.rotation.z = (i===0 ? -.10 : .10) + Math.sin(t*1.4)*.025;
+      });
       arms.forEach(({pivot,side})=>{const phase = side < 0 ? 0 : Math.PI; pivot.rotation.x=Math.sin(t*3.2+phase)*.95;pivot.rotation.z=side*(.12+Math.sin(t*2.4+phase)*.12)});
       // True alternating stride: opposite hip phases, with a delayed knee tuck.
       legs.forEach(({hip,knee,side})=>{
