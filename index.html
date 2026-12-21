@@ -87,6 +87,41 @@
     const emblem = new THREE.Mesh(new THREE.CircleGeometry(.075,24),mat(0xf4c95d));
     emblem.position.set(.20,1.43,.49); character.add(emblem);
 
+    // Visible character upgrade: neck, hood, jacket sleeves, cuffs, and layered shoe details.
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(.115,.14,.20,16),skin);
+    neck.position.set(0,1.79,0); character.add(neck);
+    const hood = new THREE.Mesh(new THREE.TorusGeometry(.285,.075,10,32),jacket);
+    hood.position.set(0,1.86,-.12); hood.rotation.x=Math.PI/2; character.add(hood);
+    const sleeveParts=[];
+    for(const side of [-1,1]){
+      const sleeve = capsule(.16,.34,jacket);
+      sleeve.position.set(side*.46,1.47,.015);
+      sleeve.rotation.z=side*-.20;
+      character.add(sleeve);
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(.125,.035,8,18),trim);
+      cuff.position.set(side*.49,1.28,.015);
+      cuff.rotation.x=Math.PI/2;
+      character.add(cuff);
+      sleeveParts.push(sleeve);
+    }
+    // Layered collar and zipper create a readable jacket silhouette.
+    const zipper = new THREE.Mesh(new THREE.BoxGeometry(.025,.48,.025),trim);
+    zipper.position.set(0,1.39,.505); character.add(zipper);
+    const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),jacket);
+    shoulderL.scale.set(1,.72,.82); shoulderL.position.set(-.34,1.65,.02); character.add(shoulderL);
+    const shoulderR=shoulderL.clone(); shoulderR.position.x=.34; character.add(shoulderR);
+    // Distinct mouth and cheek parts allow a readable expression change.
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(1,16,12),dark);
+    mouth.scale.set(.075,.018,.018); mouth.position.set(0,1.96,.405); character.add(mouth);
+    const cheekMat=mat(0xe98e83);
+    const cheeks=[];
+    for(const x of [-.23,.23]){
+      const cheek=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),cheekMat);
+      cheek.position.set(x,2.00,.31); character.add(cheek); cheeks.push(cheek);
+    }
+    // Extra shoe sole and toe cap details.
+    const shoeDetails=[];
+    // shoe details are attached to each existing shoe after leg construction below.
     const eyes=[];
     const brows=[];
     for (const x of [-.13,.13]) {
@@ -142,6 +177,11 @@
       shoe.position.set(0,-.38,.10);
       shoe.castShadow=true;
       knee.add(shoe);
+      const sole=new THREE.Mesh(new THREE.BoxGeometry(.255,.035,.39),trim);
+      sole.position.set(0,-.445,.10); knee.add(sole);
+      const toe=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),mat(0x24334a));
+      toe.scale.set(1,.58,1.25); toe.position.set(0,-.36,.245); knee.add(toe);
+      shoeDetails.push({sole,toe});
 
       legs.push({hip,knee,side});
     }
@@ -173,6 +213,12 @@
         brow.rotation.z = (i===0 ? -.10 : .10) + blink*.18 + Math.sin(t*1.4)*.035;
         brow.position.y = 2.205 + Math.sin(t*1.4+i*.4)*.012;
       });
+      // Subtle breathing and a periodic cheerful-to-surprised expression cycle.
+      const expression = (Math.sin(t*.42)+1)/2;
+      mouth.scale.y = .018 + expression*.045;
+      mouth.scale.x = .075 + expression*.018;
+      mouth.position.y = 1.96 - expression*.018;
+      cheeks.forEach(ch=>ch.scale.setScalar(.8 + expression*.35));
       arms.forEach(({pivot,side})=>{const phase = side < 0 ? 0 : Math.PI; pivot.rotation.x=Math.sin(t*3.2+phase)*.95;pivot.rotation.z=side*(.12+Math.sin(t*2.4+phase)*.12)});
       // True alternating stride: opposite hip phases, with a delayed knee tuck.
       legs.forEach(({hip,knee,side})=>{
