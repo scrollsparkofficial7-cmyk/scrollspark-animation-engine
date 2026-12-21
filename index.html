@@ -12,7 +12,7 @@
   </style>
 </head>
 <body>
-  <div id="label">SCROLLSPARK · 3D CHARACTER MOTION TEST</div>
+  <div id="label">SCROLLSPARK · IN-AIR MOTION TEST</div>
   <div id="hint">A first technical prototype — animated in real time</div>
   <canvas id="stage"></canvas>
   <script type="module">
@@ -84,11 +84,11 @@
     function animate(){
       requestAnimationFrame(animate);
       const t=clock.getElapsedTime();
-      character.position.y=.04+Math.abs(Math.sin(t*3.2))*.08;
+      character.position.y=.12+Math.abs(Math.sin(t*3.2))*.035;
       character.rotation.y=Math.sin(t*.7)*.18;
       head.rotation.z=Math.sin(t*2.1)*.045;
-      arms.forEach(({pivot,side})=>{pivot.rotation.x=Math.sin(t*3.2+side)*.22;pivot.rotation.z=side*(.08+Math.sin(t*2.4+side)*.12)});
-      legs.forEach(({pivot,side})=>{pivot.rotation.x=Math.sin(t*3.2+side*Math.PI)*.24});
+      arms.forEach(({pivot,side})=>{const phase = side < 0 ? 0 : Math.PI; pivot.rotation.x=Math.sin(t*3.2+phase)*.48;pivot.rotation.z=side*(.08+Math.sin(t*2.4+phase)*.08)});
+      legs.forEach(({pivot})=>{pivot.rotation.x=Math.sin(t*3.2)*.52});
       camera.position.x=Math.sin(t*.28)*.22;
       camera.lookAt(0,1.3,0);
       renderer.render(scene,camera);
