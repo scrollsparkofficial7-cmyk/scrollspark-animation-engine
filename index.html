@@ -1,122 +1,42 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>ScrollSpark — Character 01</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101521">
+<title>ScrollSpark — Character Studio</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111827;font-family:system-ui,sans-serif}
-canvas{display:block;width:100%;height:100%}#label{position:fixed;top:14px;left:14px;padding:10px 14px;border:1px solid #ffffff28;border-radius:14px;background:#111a2dcc;color:#f8f4ed;font-size:11px;letter-spacing:1.4px;font-weight:800;backdrop-filter:blur(10px)}#hint{position:fixed;bottom:14px;left:14px;color:#d6d9e3bb;font-size:11px}
-</style></head><body><div id="label">SCROLLSPARK · CHARACTER 01</div><div id="hint">Animated-film character study · drag-free preview</div><canvas id="stage"></canvas>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const canvas=document.querySelector('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x111827);scene.fog=new THREE.Fog(0x111827,12,26);
-const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);camera.position.set(0,2.85,10.8);camera.lookAt(0,1.8,0);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
-scene.add(new THREE.HemisphereLight(0xe8f1ff,0x51404c,2.1));
-function light(c,i,p){const l=new THREE.DirectionalLight(c,i);l.position.set(...p);l.castShadow=true;l.shadow.mapSize.set(1024,1024);scene.add(l)}
-light(0xffdfbd,3.2,[-4,7,6]);light(0x80cfff,2.6,[4,5,-4]);const fill=new THREE.PointLight(0xff9e83,25,10);fill.position.set(2,2,4);scene.add(fill);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshStandardMaterial({color:0x263247,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
-const mat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const soft=(c,r=.42)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:.22,clearcoatRoughness:.3});
-const skin=soft(0xd99570),skinHi=soft(0xf0b18a),hair=soft(0x252638,.3),hair2=soft(0x42445b,.34),jacket=soft(0x275c61,.42),jacketDark=mat(0x183d46),gold=mat(0xe7b96b,.35,.25),cream=mat(0xf1e6d2,.72),trouser=soft(0x35445c,.62),trouserHi=mat(0x52647b),shoe=soft(0x293343,.48),sole=mat(0xf1e4ce),white=mat(0xfffbf3,.28),iris=mat(0x70452e,.32),pupil=mat(0x151923,.28),mouthMat=mat(0x713d43,.7);
-const root=new THREE.Group();scene.add(root);
-const sphere=new THREE.SphereGeometry(1,40,32);
-function add(g,m,p,pos,sc,rot){const o=new THREE.Mesh(g,m);if(pos)o.position.set(...pos);if(sc)o.scale.set(...sc);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function ball(p,m,pos,sc,rot){return add(sphere,m,p,pos,sc,rot)}
-function capsule(p,m,r,len,pos,rot){return add(new THREE.CapsuleGeometry(r,len,8,24),m,p,pos,null,rot)}
-function box(p,m,size,pos,rot){return add(new THREE.BoxGeometry(...size),m,p,pos,null,rot)}
-function tube(p,pts,r,m){const curve=new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(...v)));return add(new THREE.TubeGeometry(curve,32,r,10,false),m,p)}
-// Head is deliberately oversized, with soft cheeks and a tapered jaw for a family-film silhouette.
-const head=new THREE.Group();head.position.set(0,2.68,0);root.add(head);
-ball(head,skin,[0,0,0],[.49,.54,.405]);
-ball(head,skinHi,[0,-.31,.16],[.22,.12,.19]);
-for(const s of [-1,1]){ball(head,skin,[s*.435,-.08,0],[.095,.145,.09]);ball(head,skinHi,[s*.44,-.08,.035],[.052,.085,.035]);}
-// Hair cap plus sculpted locks with tapered ends swept to one side.
-ball(head,hair,[0,.35,-.035],[.49,.30,.40]);ball(head,hair,[0,.15,-.29],[.39,.37,.17]);
-for(let i=0;i<9;i++){const x=-.34+i*.085;const y=.43+Math.sin(i*.8)*.045;const strand=add(new THREE.CapsuleGeometry(.055,.20,8,16),i%3===0?hair2:hair,head,[x+.07,y,.255],[1,1,1],[0,0,-.45-i*.025]);}
-for(const s of [-1,1]){ball(head,hair2,[s*.36,.14,.02],[.13,.26,.17],[0,0,s*.18]);}
-tube(head,[[-.39,.31,.17],[-.28,.48,.26],[-.05,.50,.30],[.17,.42,.29],[.30,.29,.25]],.045,hair2);
-tube(head,[[-.28,.28,.29],[-.12,.39,.34],[.12,.36,.33],[.27,.22,.28]],.028,hair);
-// Neck and body, with a soft rounded jacket silhouette and tapered waist.
-capsule(root,skin,.13,.22,[0,2.20,0]);
-const torso=new THREE.Group();torso.position.set(0,1.72,0);root.add(torso);
-ball(torso,jacket,[0,.06,0],[.49,.55,.30]);
-ball(torso,jacket,[0,-.24,.015],[.40,.27,.27]);
-ball(torso,cream,[0,.03,.285],[.19,.38,.035]);
-box(torso,jacketDark,[.055,.69,.045],[0,.02,.31]);
-for(const s of [-1,1]){
- // curved shoulder panels and jacket seams
- ball(torso,jacketDark,[s*.34,.34,.08],[.17,.19,.25]);
- tube(torso,[[s*.36,.35,.20],[s*.39,.12,.27],[s*.34,-.16,.25],[s*.27,-.36,.18]],.012,gold);
- // lapels
- const lap=add(new THREE.ConeGeometry(.15,.32,4),cream,torso,[s*.13,.30,.31],[1,1,1],[0,0,s*.30]);
- box(torso,jacketDark,[.18,.13,.04],[s*.24,-.23,.27]);
- box(torso,gold,[.11,.018,.02],[s*.24,-.16,.30]);
-}
-box(torso,gold,[.34,.055,.04],[0,-.47,.08]);
-ball(torso,gold,[0,.02,.34],[.06,.06,.025]);
-// A small scarf and visible backpack straps make the design read as a character, not a mannequin.
-ball(torso,0x000000?jacketDark:gold,[0,.43,.20],[.14,.09,.07]);
-const pack=ball(root,mat(0x8b5948,.7),[0,1.72,-.30],[.32,.48,.20]);
-for(const s of [-1,1]){tube(root,[[s*.28,2.03,.20],[s*.34,1.85,.27],[s*.31,1.55,.27]],.035,gold);}
-// Legs: shorter, chunky cartoon trousers with rounded knees and oversized storybook sneakers.
-const legs=[];
-for(const s of [-1,1]){
- const leg=new THREE.Group();leg.position.set(s*.20,1.30,0);root.add(leg);
- capsule(leg,trouser,.17,.39,[0,-.24,0]);
- ball(leg,trouserHi,[s*.11,-.25,.13],[.10,.14,.06]);
- const knee=new THREE.Group();knee.position.set(0,-.49,0);leg.add(knee);
- ball(knee,trouser,[0,-.17,0],[.15,.24,.15]);
- capsule(knee,trouser,.12,.25,[0,-.34,0]);
- const foot=new THREE.Group();foot.position.set(0,-.54,.09);knee.add(foot);
- ball(foot,shoe,[0,-.02,.10],[.20,.145,.31]);
- ball(foot,sole,[0,-.12,.11],[.205,.045,.30]);
- ball(foot,cream,[0,.055,.22],[.13,.045,.10]);
- for(let n=0;n<3;n++)tube(foot,[[-.07,.10,.08+n*.045],[0,.115,.11+n*.045],[.07,.10,.08+n*.045]],.009,gold);
- legs.push({leg,knee,foot,side:s});
-}
-// Arms with bent elbows, jacket sleeves and visible mitten-like fingers.
-const arms=[];
-for(const s of [-1,1]){
- const shoulder=new THREE.Group();shoulder.position.set(s*.43,1.99,0);root.add(shoulder);
- ball(shoulder,jacket,[0,-.08,0],[.22,.22,.22]);
- capsule(shoulder,jacket,.16,.32,[s*.03,-.28,0],[0,0,s*-.13]);
- ball(shoulder,gold,[s*.04,-.48,.02],[.16,.06,.16]);
- const elbow=new THREE.Group();elbow.position.set(s*.045,-.53,0);shoulder.add(elbow);
- capsule(elbow,jacket,.135,.29,[0,-.17,0],[0,0,s*.08]);
- ball(elbow,jacketDark,[0,-.34,.01],[.14,.07,.14]);
- const hand=new THREE.Group();hand.position.set(0,-.42,.02);elbow.add(hand);
- ball(hand,skinHi,[0,-.04,.02],[.125,.13,.10]);
- for(let i=0;i<4;i++){const x=(i-1.5)*.052;capsule(hand,skin,.025,.07,[x,-.14,.03],[0,0,(i-1.5)*-.08]);ball(hand,skinHi,[x,-.19,.03],[.024,.028,.024]);}
- capsule(hand,skin,.027,.075,[s*.12,-.07,.03],[0,0,s*.65]);
- arms.push({shoulder,elbow,side:s});
-}
-// Face features sit forward of the head surface; brows are deliberately horizontal curved strokes.
-const eyes=[];
-for(const s of [-1,1]){
- ball(head,skinHi,[s*.17,.035,.345],[.145,.155,.07]);
- ball(head,white,[s*.17,.035,.397],[.108,.119,.045]);
- ball(head,iris,[s*.16,.025,.434],[.057,.071,.022]);
- ball(head,pupil,[s*.16,.025,.452],[.030,.045,.012]);
- ball(head,white,[s*.14,.065,.465],[.021,.023,.01]);
- tube(head,[[s*.29,.19,.37],[s*.20,.225,.405],[s*.10,.21,.41]],.025,hair);
- // upper eyelid
- tube(head,[[s*.28,.045,.421],[s*.20,.13,.435],[s*.10,.12,.435]],.012,skin);
- ball(head,mat(0xe58e7e,.8),[s*.29,-.15,.31],[.095,.047,.022]);
-}
-ball(head,skinHi,[0,-.035,.405],[.065,.105,.07]);
-ball(head,skin,[0,-.105,.438],[.082,.055,.052]);
-ball(head,skinHi,[-.04,-.11,.46],[.028,.018,.014]);ball(head,skinHi,[.04,-.11,.46],[.028,.018,.014]);
-tube(head,[[-.09,-.255,.382],[-.045,-.29,.405],[0,-.30,.41],[.055,-.29,.405],[.10,-.255,.382]],.014,mouthMat);
-ball(head,mat(0xffe9dc,.55),[0,-.265,.403],[.055,.014,.012]);
-// freckles and cheek dimples
-for(const s of [-1,1])for(let i=0;i<3;i++)ball(head,accent,[s*(.27+i*.025),-.11+(i%2)*.035,.345],[.009,.009,.006]);
-// ears, cuffs, patches and tiny costume graphics
-for(const s of [-1,1]){ball(head,skin,[s*.47,-.06,.02],[.055,.09,.05]);ball(head,gold,[s*.47,-.06,.067],[.018,.025,.012]);}
-box(torso,gold,[.12,.12,.025],[-.27,.22,.28]);box(torso,cream,[.07,.07,.02],[-.27,.22,.30]);
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
- root.position.y=.025+Math.sin(t*2)*.025;root.rotation.y=Math.sin(t*.45)*.15;
- torso.rotation.z=Math.sin(t*1.7)*.018;head.rotation.y=Math.sin(t*.9)*.07;head.rotation.x=Math.sin(t*1.4)*.018;
- arms.forEach(({shoulder,elbow,side})=>{shoulder.rotation.x=Math.sin(t*1.7+(side<0?0:Math.PI))*.12;shoulder.rotation.z=side*(.10+Math.sin(t*1.3)*.025);elbow.rotation.x=-.18+Math.sin(t*1.7+(side<0?0:Math.PI))*.08;});
- legs.forEach(({leg,knee,side})=>{leg.rotation.x=Math.sin(t*1.6+(side<0?0:Math.PI))*.045;knee.rotation.x=.04+Math.max(0,Math.sin(t*1.6+(side<0?Math.PI:0)))*.08;});
- renderer.render(scene,camera)}
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#101521;color:#f7f2e9;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body{min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#31445b 0%,#1b293b 42%,#101521 78%)}
+header{position:fixed;z-index:2;top:0;left:0;right:0;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.brand{font-size:12px;letter-spacing:.22em;font-weight:850}
+.status{font-size:10px;letter-spacing:.16em;color:#d6c8a8;border:1px solid #d6c8a855;border-radius:99px;padding:8px 11px;background:#10152166}
+main{height:100svh;display:grid;grid-template-rows:1fr auto;align-items:center;justify-items:center;padding:58px 14px 26px}
+.stage{width:min(100%,680px);height:min(76svh,760px);position:relative;display:grid;place-items:center}
+.stage:before{content:"";position:absolute;width:74%;height:14%;bottom:2%;border-radius:50%;background:#080d16aa;filter:blur(30px)}
+ara-character{position:relative;z-index:1;width:100%;height:100%;display:block;--ara-background:transparent}
+.copy{text-align:center;max-width:560px;padding:0 14px 8px}
+.eyebrow{font-size:10px;letter-spacing:.28em;color:#d9bd8b;font-weight:800}
+h1{font-family:Georgia,serif;font-size:clamp(28px,6vw,48px);font-weight:500;letter-spacing:-.035em;margin:10px 0 8px}
+p{font-size:13px;line-height:1.6;color:#c5cbd4;margin:0}
+footer{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.13em;color:#aab4c288}
+@media(max-height:650px){.stage{height:67svh}.copy p{font-size:11px}}
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ara3d@0/dist/embed.js"></script>
+</head>
+<body>
+<header><div class="brand">SCROLLSPARK</div><div class="status">CHARACTER TEST · 01</div></header>
+<main>
+<section class="stage" aria-label="Animated 3D character preview">
+<ara-character preset="The Adventurer" animation="walk 3s, look_around, idle" expression="determined"></ara-character>
+</section>
+<section class="copy">
+<div class="eyebrow">A NEW WORLD OF STORIES</div>
+<h1>Meet the first hero.</h1>
+<p>A fully rigged 3D character with real body movement — the first step toward animated stories, not static slides.</p>
+</section>
+</main>
+<footer>SCROLLSPARK · CHARACTER DEVELOPMENT</footer>
+</body>
+</html>
