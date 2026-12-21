@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>ScrollSpark — 3D Motion Test</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;font-family:system-ui,sans-serif}
+    #stage{width:100%;height:100%;display:block}
+    #label{position:fixed;left:14px;top:12px;color:#fff;background:#101827bb;padding:9px 12px;border-radius:12px;font-size:13px;backdrop-filter:blur(8px)}
+    #hint{position:fixed;left:14px;bottom:12px;color:#dbeafeaa;font-size:12px}
+  </style>
+</head>
+<body>
+  <div id="label">SCROLLSPARK · 3D CHARACTER MOTION TEST</div>
+  <div id="hint">A first technical prototype — animated in real time</div>
+  <canvas id="stage"></canvas>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const canvas = document.querySelector('#stage');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x101827);
+    scene.fog = new THREE.Fog(0x101827, 9, 24);
+
+    const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 100);
+    camera.position.set(0, 2.5, 9);
+    camera.lookAt(0, 1.35, 0);
+
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene.add(new THREE.HemisphereLight(0xbfdcff, 0x263044, 2));
+    const key = new THREE.DirectionalLight(0xffffff, 3);
+    key.position.set(-3, 7, 5);
+    key.castShadow = true;
+    scene.add(key);
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(100,100), new THREE.MeshStandardMaterial({color:0x1c293c, roughness:0.9}));
+    floor.rotation.x = -Math.PI/2;
+    floor.position.y = -0.03;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const mat = (color, roughness=.65) => new THREE.MeshStandardMaterial({color, roughness});
+    const skin = mat(0xf2b88f), shirt = mat(0x29a6a0), pants = mat(0x263b63), dark = mat(0x172033), white = mat(0xffffff), eye = mat(0x10131a);
+    const sphere = new THREE.SphereGeometry(1, 24, 18);
+    const capsule = (r,len,m) => new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,12),m);
+    const character = new THREE.Group();
+    scene.add(character);
+
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.38,.65,6,16),shirt);
+    torso.position.y=1.35; torso.castShadow=true; character.add(torso);
+    const head = new THREE.Mesh(sphere,skin);
+    head.scale.set(.34,.39,.32); head.position.set(0,2.08,0); head.castShadow=true; character.add(head);
+    const hair = new THREE.Mesh(sphere,dark);
+    hair.scale.set(.35,.19,.33); hair.position.set(0,2.34,-.015); character.add(hair);
+    for (const x of [-.13,.13]) {
+      const eyeWhite = new THREE.Mesh(sphere,white); eyeWhite.scale.set(.065,.075,.035); eyeWhite.position.set(x,2.1,.285); character.add(eyeWhite);
+      const pupil = new THREE.Mesh(sphere,eye); pupil.scale.set(.027,.04,.018); pupil.position.set(x,2.095,.316); character.add(pupil);
+    }
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,20,Math.PI),dark);
+    smile.position.set(0,1.96,.302); smile.rotation.z=Math.PI; character.add(smile);
+
+    const arms=[];
+    for (const side of [-1,1]) {
+      const pivot = new THREE.Group(); pivot.position.set(side*.43,1.68,0); character.add(pivot);
+      const arm = capsule(.13,.48,skin); arm.position.y=-.32; arm.rotation.z=side*.12; arm.castShadow=true; pivot.add(arm);
+      const hand = new THREE.Mesh(sphere,skin); hand.scale.set(.13,.14,.13); hand.position.y=-.64; pivot.add(hand);
+      arms.push({pivot,side});
+    }
+    const legs=[];
+    for (const side of [-1,1]) {
+      const pivot = new THREE.Group(); pivot.position.set(side*.19,.86,0); character.add(pivot);
+      const leg = capsule(.16,.48,pants); leg.position.y=-.28; leg.castShadow=true; pivot.add(leg);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.38),dark); shoe.position.set(0,-.56,.07); shoe.castShadow=true; pivot.add(shoe);
+      legs.push({pivot,side});
+    }
+
+    const clock = new THREE.Clock();
+    function animate(){
+      requestAnimationFrame(animate);
+      const t=clock.getElapsedTime();
+      character.position.y=.04+Math.abs(Math.sin(t*3.2))*.08;
+      character.rotation.y=Math.sin(t*.7)*.18;
+      head.rotation.z=Math.sin(t*2.1)*.045;
+      arms.forEach(({pivot,side})=>{pivot.rotation.x=Math.sin(t*3.2+side)*.22;pivot.rotation.z=side*(.08+Math.sin(t*2.4+side)*.12)});
+      legs.forEach(({pivot,side})=>{pivot.rotation.x=Math.sin(t*3.2+side*Math.PI)*.24});
+      camera.position.x=Math.sin(t*.28)*.22;
+      camera.lookAt(0,1.3,0);
+      renderer.render(scene,camera);
+    }
+    animate();
+    addEventListener('resize',()=>{
+      camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth,innerHeight);
+    });
+  </script>
+</body>
+</html>
