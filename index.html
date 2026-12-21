@@ -74,10 +74,31 @@
     }
     const legs=[];
     for (const side of [-1,1]) {
-      const pivot = new THREE.Group(); pivot.position.set(side*.19,.86,0); character.add(pivot);
-      const leg = capsule(.16,.48,pants); leg.position.y=-.28; leg.castShadow=true; pivot.add(leg);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.38),dark); shoe.position.set(0,-.56,.07); shoe.castShadow=true; pivot.add(shoe);
-      legs.push({pivot,side});
+      const hip = new THREE.Group();
+      hip.position.set(side*.19,.86,0);
+      character.add(hip);
+
+      // Upper leg ends at a real knee joint.
+      const thigh = capsule(.155,.30,pants);
+      thigh.position.y=-.20;
+      thigh.castShadow=true;
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.y=-.42;
+      hip.add(knee);
+
+      // Shin and shoe bend independently at the knee.
+      const shin = capsule(.125,.30,pants);
+      shin.position.y=-.19;
+      shin.castShadow=true;
+      knee.add(shin);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(.25,.12,.38),dark);
+      shoe.position.set(0,-.38,.10);
+      shoe.castShadow=true;
+      knee.add(shoe);
+
+      legs.push({hip,knee,side});
     }
 
     const clock = new THREE.Clock();
@@ -88,7 +109,13 @@
       character.rotation.y=Math.sin(t*.7)*.18;
       head.rotation.z=Math.sin(t*2.1)*.045;
       arms.forEach(({pivot,side})=>{const phase = side < 0 ? 0 : Math.PI; pivot.rotation.x=Math.sin(t*3.2+phase)*.95;pivot.rotation.z=side*(.12+Math.sin(t*2.4+phase)*.12)});
-      legs.forEach(({pivot,side})=>{const phase = side < 0 ? 0 : Math.PI; pivot.rotation.x=Math.sin(t*3.2+phase)*.72});
+      // True alternating stride: opposite hip phases, with a delayed knee tuck.
+      legs.forEach(({hip,knee,side})=>{
+        const phase = side < 0 ? 0 : Math.PI;
+        const stride = Math.sin(t*3.2 + phase);
+        hip.rotation.x = stride * .62;
+        knee.rotation.x = Math.max(0, Math.cos(t*3.2 + phase)) * .78;
+      });
       camera.position.x=Math.sin(t*.28)*.22;
       camera.lookAt(0,1.3,0);
       renderer.render(scene,camera);
