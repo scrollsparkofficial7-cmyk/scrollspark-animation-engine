@@ -26,10 +26,10 @@ footer{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:9px
 <script type="module" src="https://cdn.jsdelivr.net/npm/ara3d@0/dist/embed.js"></script>
 </head>
 <body>
-<header><div class="brand">SCROLLSPARK</div><div class="status">CHARACTER TEST · 01</div></header>
+<header><div class="brand">SCROLLSPARK</div><div class="status" id="status">LOADING 3D HERO…</div></header>
 <main>
 <section class="stage" aria-label="Animated 3D character preview">
-<ara-character preset="The Adventurer" animation="walk 3s, look_around, idle" expression="determined"></ara-character>
+<ara-character id="hero" preset="The Adventurer" animation="walk 3s, look_around, talk_gestures" expression="determined" detail="high" look-at="camera" auto-rotate></ara-character>
 </section>
 <section class="copy">
 <div class="eyebrow">A NEW WORLD OF STORIES</div>
@@ -38,5 +38,10 @@ footer{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:9px
 </section>
 </main>
 <footer>SCROLLSPARK · CHARACTER DEVELOPMENT</footer>
+<script>
+const hero=document.querySelector("#hero"),status=document.querySelector("#status");
+hero.addEventListener("load",()=>{status.textContent="3D HERO · READY"});
+hero.addEventListener("error",e=>{status.textContent="CHARACTER LOAD ISSUE";console.error("Ara character:",e.detail?.message||e)});
+</script>
 </body>
 </html>
